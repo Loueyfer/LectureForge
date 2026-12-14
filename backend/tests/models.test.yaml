@@ -1,0 +1,26 @@
+# Test routing: every agent uses the deterministic fake provider; primary "cloud" + local fallback mimic prod.
+providers:
+  ollama: { base_url: "http://127.0.0.1:9", timeout_s: 2 }
+  gemini: { api_key_env: LF_TEST_NO_GEMINI_KEY }
+models:
+  fake_cloud: { provider: fake, model: fake-cloud }
+  fake_local: { provider: fake, model: fake-local }
+  fake_vision: { provider: fake, model: fake-vision }
+agents:
+  planner:          { model: fake_cloud, fallback: fake_local }
+  generator:        { model: fake_cloud, fallback: fake_local }
+  solver:           { model: fake_cloud, fallback: fake_local }
+  validator:        { model: fake_cloud, fallback: fake_local }
+  calibrator:       { model: fake_cloud, fallback: fake_local }
+  duplicate:        { model: fake_local, fallback: fake_cloud }
+  rubric:           { model: fake_cloud, fallback: fake_local }
+  variants:         { model: fake_cloud, fallback: fake_local }
+  simple:           { model: fake_local, fallback: fake_cloud }
+  topics:           { model: fake_local, fallback: fake_cloud }
+  query_translator: { model: fake_local, fallback: fake_cloud }
+  vision:           { model: fake_vision, fallback: fake_cloud }
+embeddings: { backend: fake, model: hash }
+reranker: { backend: none }
+retrieval: { vector_k: 20, keyword_k: 20, rrf_k: 60, rerank_candidates: 20, final_k: 5, translate_queries: true }
+ingestion: { parser: pypdfium2, low_text_threshold_chars: 60, min_figure_px: 60, max_vision_calls: 10 }
+pipeline: { max_generator_retries: 2, max_calibration_rounds: 1, generator_batch_size: 3, validator_batch_size: 4 }

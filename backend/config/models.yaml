@@ -1,0 +1,104 @@
+# =============================================================================
+# LectureForge model routing — THE single place to move tasks between
+# local Qwen (Ollama) and Google Gemini.
+#
+#   * `models:`  named model endpoints (provider + model id + options)
+#   * `agents:`  which named model each agent uses, plus an automatic fallback
+#
+# To move an agent to another model, change its `model:` (and optionally `fallback:`).
+# ${VAR:-default} is expanded from the environment.
+# =============================================================================
+
+providers:
+  ollama:
+    base_url: ${OLLAMA_BASE_URL:-http://localhost:11434}
+    timeout_s: 900
+    keep_alive: ${OLLAMA_KEEP_ALIVE:-5m}
+    max_concurrency: 1          # one request at a time: 12 GB VRAM, Ollama swaps models
+  gemini:
+    api_key_env: GEMINI_API_KEY
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    timeout_s: 300
+    max_concurrency: 4
+    max_retries: 5              # exponential backoff on 429 / 5xx
+    backoff_base_s: 2.0
+    backoff_max_s: 60.0
+    native_json_schema: true    # send responseJsonSchema; auto-disabled if the API rejects it
+
+models:
+  qwen_text:
+    provider: ollama
+    model: ${LOCAL_TEXT_MODEL:-qwen3.5:9b}     # alt: qwen3:8b, qwen3:14b (q4_K_M)
+    num_ctx: 8192
+    think: false
+  qwen_vision:
+    provider: ollama
+    model: ${LOCAL_VISION_MODEL:-qwen3-vl:8b}
+    num_ctx: 8192
+    think: false
+  gemini_flash:
+    provider: gemini
+    model: ${GEMINI_FLASH_MODEL:-gemini-flash-latest}
+  gemini_pro:
+    provider: gemini
+    model: ${GEMINI_PRO_MODEL:-gemini-pro-latest}
+
+# fallback: used automatically when the primary call fails (network, quota, bad JSON after repairs,
+# missing API key). Set to null to disable.
+agents:
+  planner:          { model: gemini_flash, fallback: qwen_text,    temperature: 0.2, max_tokens: 8192 }
+  generator:        { model: gemini_pro,   fallback: qwen_text,    temperature: 0.7, max_tokens: 16384 }
+  solver:           { model: gemini_pro,   fallback: qwen_text,    temperature: 0.0, max_tokens: 8192 }
+  validator:        { model: gemini_flash, fallback: qwen_text,    temperature: 0.0, max_tokens: 8192 }
+  calibrator:       { model: gemini_flash, fallback: qwen_text,    temperature: 0.0, max_tokens: 4096 }
+  duplicate:        { model: qwen_text,    fallback: gemini_flash, temperature: 0.0, max_tokens: 1024 }
+  rubric:           { model: gemini_flash, fallback: qwen_text,    temperature: 0.2, max_tokens: 8192 }
+  variants:         { model: gemini_pro,   fallback: qwen_text,    temperature: 0.6, max_tokens: 16384 }
+  simple:           { model: qwen_text,    fallback: gemini_flash, temperature: 0.3, max_tokens: 6144 }  # summaries, flashcards, glossary, study guide
+  topics:           { model: qwen_text,    fallback: gemini_flash, temperature: 0.1, max_tokens: 3072 }
+  query_translator: { model: qwen_text,    fallback: gemini_flash, temperature: 0.0, max_tokens: 512 }
+  vision:           { model: qwen_vision,  fallback: gemini_flash, temperature: 0.1, max_tokens: 3072 }  # Gemini = fallback for unreadable pages
+
+embeddings:
+  backend: ${EMBEDDING_BACKEND:-ollama}          # ollama | sentence_transformers
+  model: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b} # ST alternatives: Qwen/Qwen3-Embedding-0.6B, Qwen/Qwen3-Embedding-4B, BAAI/bge-m3
+  query_instruction: "Given a search query, retrieve relevant passages from university lecture notes that answer or explain it"
+  use_query_instruction: true                     # Qwen3-Embedding uses it; set false for bge-m3
+  batch_size: 16
+  device: auto
+
+reranker:
+  backend: ${RERANKER_BACKEND:-qwen3}             # qwen3 | cross_encoder | none
+  model: ${RERANKER_MODEL:-Qwen/Qwen3-Reranker-0.6B}  # cross_encoder alternative: BAAI/bge-reranker-v2-m3
+  instruction: "Given a query about lecture material, judge whether the passage contains information relevant to it"
+  device: auto
+  batch_size: 8
+  max_length: 1024
+
+retrieval:
+  vector_k: 40
+  keyword_k: 40
+  rrf_k: 60
+  rerank_candidates: 30
+  final_k: 8
+  translate_queries: true
+
+ingestion:
+  parser: ${PDF_PARSER:-docling}                  # docling | pypdfium2 (fast, text-only fallback)
+  low_text_threshold_chars: 200                   # pages below this go to the vision model
+  min_figure_px: 140                              # ignore tiny images/logos
+  max_vision_calls: 80                            # per document
+  page_image_scale: 1.6
+  chunk_target_chars: 1400
+  chunk_max_chars: 2200
+  chunk_overlap_chars: 150
+
+pipeline:
+  max_generator_retries: 2
+  max_calibration_rounds: 1
+  generator_batch_size: 4
+  validator_batch_size: 5
+  duplicate_threshold: 0.92
+  duplicate_check_threshold: 0.82
+  coverage_covered_threshold: 0.60
+  coverage_partial_threshold: 0.45

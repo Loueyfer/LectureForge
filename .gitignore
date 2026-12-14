@@ -1,0 +1,23 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+.devenv
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/data/
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+# misc
+*.log
+.DS_Store
+.ollama-pull.log
+.backend-build.log
