@@ -21,3 +21,5 @@ next-env.d.ts
 .DS_Store
 .ollama-pull.log
 .backend-build.log
+.e2e_out/
+.e2e*.log
