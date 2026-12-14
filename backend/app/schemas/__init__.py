@@ -205,6 +205,7 @@ class ItemOut(ORM):
     duplicate: dict[str, Any]
     status: str
     extra: dict[str, Any]
+    history_count: int = 0
     updated_at: datetime
 
 

@@ -1,0 +1,138 @@
+# LectureForge — full local stack:  cp .env.example .env  &&  docker compose up -d --build
+name: lectureforge
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-lectureforge}:${POSTGRES_PASSWORD:-lectureforge}@postgres:5432/${POSTGRES_DB:-lectureforge}
+  OLLAMA_BASE_URL: http://ollama:11434
+  STORAGE_DIR: /data
+  HF_HOME: /models/hf
+  ENV: ${ENV:-production}
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (openssl rand -hex 32)}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  CORS_ORIGINS: ${PUBLIC_URL:-http://localhost:3000}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  LOCAL_TEXT_MODEL: ${LOCAL_TEXT_MODEL:-qwen3.5:9b}
+  LOCAL_VISION_MODEL: ${LOCAL_VISION_MODEL:-qwen3-vl:8b}
+  GEMINI_FLASH_MODEL: ${GEMINI_FLASH_MODEL:-gemini-flash-latest}
+  GEMINI_PRO_MODEL: ${GEMINI_PRO_MODEL:-gemini-pro-latest}
+  EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-ollama}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+  RERANKER_BACKEND: ${RERANKER_BACKEND:-qwen3}
+  RERANKER_MODEL: ${RERANKER_MODEL:-Qwen/Qwen3-Reranker-0.6B}
+  PDF_PARSER: ${PDF_PARSER:-docling}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-60}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lectureforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lectureforge}
+      POSTGRES_DB: ${POSTGRES_DB:-lectureforge}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lectureforge} -d ${POSTGRES_DB:-lectureforge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      # 12 GB VRAM: the 9B text model + the 0.6B embedder fit together; the vision model is swapped in
+      OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-2}
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+      OLLAMA_FLASH_ATTENTION: 1
+      OLLAMA_KV_CACHE_TYPE: q8_0
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Pulls the local models on first start (no-op when they are already present).
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        ollama pull ${EMBEDDING_MODEL:-qwen3-embedding:0.6b} &&
+        ollama pull ${LOCAL_TEXT_MODEL:-qwen3.5:9b} &&
+        ollama pull ${LOCAL_VISION_MODEL:-qwen3-vl:8b} &&
+        echo "models ready"
+    restart: "no"
+
+  backend:
+    build: ./backend
+    image: lectureforge-backend:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      EMBEDDED_WORKER: "false"
+    volumes:
+      - data:/data
+      - models:/models
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    image: lectureforge-backend:latest
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+    volumes:
+      - data:/data
+      - models:/models
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+
+volumes:
+  pgdata:
+  data:
+  models:
+  ollama:
+    name: ${OLLAMA_VOLUME:-lectureforge_ollama}

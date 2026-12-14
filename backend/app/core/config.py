@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
@@ -30,7 +31,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60 * 12
     cookie_name: str = "lf_session"
     cookie_secure: bool = False
-    cors_origins: list[str] = ["http://localhost:3000"]
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     rate_limit_default: str = "300/minute"
     rate_limit_auth: str = "10/minute"
     rate_limit_generate: str = "20/minute"

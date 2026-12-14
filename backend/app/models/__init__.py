@@ -213,6 +213,10 @@ class GenerationItem(UUIDPk, Timestamps, Base):
 
     generation: Mapped[Generation] = relationship(back_populates="items")
 
+    @property
+    def history_count(self) -> int:
+        return len(self.history or [])
+
 
 class BankQuestion(UUIDPk, Timestamps, Base):
     __tablename__ = "bank_questions"
