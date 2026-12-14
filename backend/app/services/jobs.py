@@ -29,6 +29,8 @@ from app.models import Job
 
 log = logging.getLogger(__name__)
 GPU_LOCK_KEY = 0x4C46_4750  # "LFGP"
+HEARTBEAT_S = 30
+ORPHAN_AFTER_S = 120
 
 
 class JobCancelled(Exception):
@@ -122,11 +124,11 @@ class Worker:
         self._stop.set()
 
     async def recover_orphans(self) -> None:
-        """Re-queue jobs left 'running' by a crashed worker (no heartbeat for 15 min)."""
+        """Re-queue jobs left 'running' by a crashed worker (no heartbeat for ORPHAN_AFTER_S)."""
         async with session_scope() as db:
             await db.execute(
                 update(Job)
-                .where(Job.status == "running", Job.updated_at < utcnow() - timedelta(minutes=15))
+                .where(Job.status == "running", Job.updated_at < utcnow() - timedelta(seconds=ORPHAN_AFTER_S))
                 .values(status="queued", stage="queued", message="Re-queued after worker restart")
             )
 
@@ -168,7 +170,14 @@ class Worker:
         await self.schedule_reembedding()
         sem = asyncio.Semaphore(self.concurrency)
         log.info("worker started (concurrency=%d, gpu_exclusive=%s)", self.concurrency, self.gpu_exclusive)
+        last_recovery = time.monotonic()
         while not self._stop.is_set():
+            if time.monotonic() - last_recovery > 60:
+                last_recovery = time.monotonic()
+                try:
+                    await self.recover_orphans()
+                except Exception as e:  # noqa: BLE001
+                    log.warning("orphan recovery failed: %s", e)
             await sem.acquire()
             try:
                 job_id = await self.claim()
@@ -243,6 +252,7 @@ async def run_job(job_id: uuid.UUID, gpu_lock=None) -> None:
     spec = HANDLERS.get(ctx.kind)
     token = call_context.set(CallContext(owner_id=ctx.owner_id, job_id=ctx.job_id,
                                          generation_id=_uuid_or_none(ctx.payload.get("generation_id"))))
+    beat = asyncio.create_task(_heartbeat(job_id))
     try:
         if spec is None:
             raise RuntimeError(f"no handler for job kind '{ctx.kind}'")
@@ -275,7 +285,20 @@ async def run_job(job_id: uuid.UUID, gpu_lock=None) -> None:
                 status="failed", error=msg, message=msg[:300], steps=ctx.steps, finished_at=utcnow(),
                 updated_at=utcnow()))
     finally:
+        beat.cancel()
         call_context.reset(token)
+
+
+async def _heartbeat(job_id: uuid.UUID) -> None:
+    """Keeps updated_at fresh while a job runs (long LLM calls do not report progress)."""
+    while True:
+        await asyncio.sleep(HEARTBEAT_S)
+        try:
+            async with session_scope() as db:
+                await db.execute(update(Job).where(Job.id == job_id, Job.status == "running")
+                                 .values(updated_at=utcnow()))
+        except Exception as e:  # noqa: BLE001
+            log.debug("heartbeat failed: %s", e)
 
 
 async def _safe_failure(spec: JobSpec, ctx: JobContext, msg: str) -> None:

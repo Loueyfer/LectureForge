@@ -7,11 +7,12 @@ import { useState } from "react";
 import { PageHeader } from "@/components/app-shell";
 import { CONTENT_TYPE_META, StatusBadge, timeAgo } from "@/components/bits";
 import { CourseFormDialog } from "@/components/course/course-form-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/provider";
 import { useCourses, useGenerations, useMe, useStats } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 
 export default function DashboardPage() {
   const { t, tx, locale } = useI18n();
@@ -111,9 +112,9 @@ export default function DashboardPage() {
                 </li>
               ))}
             </ol>
-            <Button variant="outline" className="mt-6 w-full" render={<Link href="/courses" />} nativeButton={false}>
+            <Link href="/courses" className={cn(buttonVariants({ variant: "outline" }), "mt-6 w-full")}>
               {t("nav.courses")} <ArrowRight />
-            </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>

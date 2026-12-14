@@ -27,7 +27,7 @@ import { CoverageMap } from "@/components/coverage-map";
 import { ItemCard } from "@/components/generation/item-card";
 import { JobSteps } from "@/components/job-progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,6 +37,7 @@ import { useI18n } from "@/i18n/provider";
 import { api, exportUrl } from "@/lib/api";
 import { qk, useCourse, useCoverage, useGeneration } from "@/lib/queries";
 import type { GenerationDetail, Item } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export default function GenerationPage() {
   const { generationId } = useParams<{ generationId: string }>();
@@ -177,9 +178,9 @@ export default function GenerationPage() {
           <AlertTitle>{t("progress.failed")}</AlertTitle>
           <AlertDescription>
             <p>{g.error}</p>
-            <Button variant="outline" size="sm" className="mt-3" render={<Link href={`/courses/${g.course_id}/generate`} />} nativeButton={false}>
+            <Link href={`/courses/${g.course_id}/generate`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-3")}>
               {t("progress.retry")}
-            </Button>
+            </Link>
           </AlertDescription>
         </Alert>
       )}
@@ -299,9 +300,9 @@ function ExportPanel({ generation, versions, isQuestions }: { generation: Genera
               <div className="flex-1">
                 <div className="font-medium">{title}</div>
                 <p className="mb-3 text-sm text-muted-foreground">{desc}</p>
-                <Button render={<a href={exportUrl(generation.id, variant, version)} />} nativeButton={false}>
+                <a href={exportUrl(generation.id, variant, version)} className={buttonVariants()} download>
                   <Download /> {t("export.download")}
-                </Button>
+                </a>
               </div>
             </CardContent>
           </Card>

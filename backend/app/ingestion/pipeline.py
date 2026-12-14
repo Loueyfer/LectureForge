@@ -103,7 +103,9 @@ async def ingest_job(ctx: JobContext) -> dict:
                                      Lecture.pipeline_version == PIPELINE_VERSION, Lecture.id != lecture_id).limit(1)
         )
         donor_pages = []
+        donor_meta: dict = {}
         if donor_id:
+            donor_meta = dict((await db.get(Lecture, donor_id)).meta or {})
             donor_pages = [
                 {"page_number": p.page_number, "text": p.text, "source": p.source, "blocks": p.meta.get("blocks", [])}
                 for p in (await db.scalars(select(LecturePage).where(LecturePage.lecture_id == donor_id)
@@ -114,6 +116,7 @@ async def ingest_job(ctx: JobContext) -> dict:
     parser_name = "cache"
     if donor_pages:
         pages = donor_pages
+        vision_count = int(donor_meta.get("vision_regions", 0))
         await ctx.step("parse", "done", "Re-used cached parse of an identical file", progress=0.3)
         await ctx.step("vision", "skipped", "cached")
     else:
@@ -212,6 +215,7 @@ async def ingest_job(ctx: JobContext) -> dict:
         lec.pipeline_version = PIPELINE_VERSION
         lec.meta = {
             "parser": parser_name,
+            **({"source_parser": donor_meta.get("parser")} if donor_pages else {}),
             "vision_regions": vision_count,
             "vision_pages": sum(1 for p in pages if p["source"] == "vision"),
             "chunks": len(drafts),

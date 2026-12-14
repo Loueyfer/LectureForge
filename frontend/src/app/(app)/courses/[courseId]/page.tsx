@@ -15,7 +15,7 @@ import { LectureList } from "@/components/course/lecture-list";
 import { LectureUpload } from "@/components/course/lecture-upload";
 import { CoverageMap } from "@/components/coverage-map";
 import { GenerationList } from "@/components/generation/generation-list";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/i18n/provider";
@@ -68,14 +68,15 @@ export default function CoursePage() {
             <Button variant="outline" size="icon" onClick={() => setConfirm(true)} aria-label={t("courses.deleteCourse")}>
               <Trash2 />
             </Button>
-            <Button
-              size="lg"
-              disabled={readyCount === 0}
-              render={<Link href={`/courses/${courseId}/generate`} />}
-              nativeButton={false}
-            >
-              <Sparkles /> {t("course.generate")}
-            </Button>
+            {readyCount === 0 ? (
+              <Button size="lg" disabled>
+                <Sparkles /> {t("course.generate")}
+              </Button>
+            ) : (
+              <Link href={`/courses/${courseId}/generate`} className={buttonVariants({ size: "lg" })}>
+                <Sparkles /> {t("course.generate")}
+              </Link>
+            )}
           </>
         }
       />
