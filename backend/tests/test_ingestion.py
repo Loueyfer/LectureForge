@@ -131,3 +131,22 @@ async def test_reembed_job(client):
     await run_jobs()
     job = (await client.get(f"/api/jobs/{r.json()['id']}", headers=h)).json()
     assert job["status"] == "succeeded" and job["result"]["chunks"] == 0  # already embedded with active model
+
+
+async def test_embedding_model_change_triggers_reembedding(client):
+    from app.embeddings.base import HashingEmbedder, set_embedder
+    from app.services.jobs import Worker
+
+    h = await register(client)
+    course = await create_course(client, h)
+    lec = (await upload(client, h, course["id"], german_pdf()))["lecture"]
+    await run_jobs()
+    set_embedder(HashingEmbedder(dim=128))  # "new embedding model" configured
+    await Worker(concurrency=1).schedule_reembedding()
+    assert await run_jobs() >= 1
+    async with session_scope() as db:
+        models = {e.model for e in (await db.scalars(select(ChunkEmbedding).where(
+            ChunkEmbedding.lecture_id == lec["id"]))).all()}
+        assert models == {"fake:hash-384", "fake:hash-128"}  # old vectors kept, new ones added
+    await Worker(concurrency=1).schedule_reembedding()
+    assert await run_jobs() == 0  # nothing left to do

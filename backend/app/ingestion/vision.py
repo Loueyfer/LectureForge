@@ -72,7 +72,11 @@ def acceptable(kind: VisionTaskKind, text: str) -> bool:
 
 def plan_vision_tasks(doc: ParsedDocument, cfg: IngestionConfig, pdf_path: Path) -> list[VisionTask]:
     chars = doc.page_chars()
-    low_pages = {p for p, c in chars.items() if c < cfg.low_text_threshold_chars}
+    pages_with_images = {b.page for b in doc.blocks if b.kind == "figure"}
+    # a page goes to the vision model when its text layer is (nearly) empty — a scan — or when it has little
+    # text plus an image (diagram slides). Short title slides without images are left alone.
+    low_pages = {p for p, c in chars.items()
+                 if c < cfg.low_text_threshold_chars and (c < 25 or p in pages_with_images)}
     tasks: list[VisionTask] = [VisionTask("page", p) for p in sorted(low_pages)]
     formulas, figures = [], []
     for idx, b in enumerate(doc.blocks):

@@ -107,6 +107,10 @@ def main() -> int:
         print("  report:", {k: v for k, v in d["report"].items() if k != "models"})
         cov = c.get(f"/api/generations/{g['id']}/coverage").json()
         print("  coverage:", cov["summary"])
+        for lec in cov["lectures"]:
+            for tp in lec["topics"]:
+                best = max((i["similarity"] for i in tp["items"]), default=0)
+                print(f"     {tp['status']:<8} score={tp['score']:.2f} best_sim={best:.2f} p.{tp['page_start']}-{tp['page_end']} {tp['name']}")
         for variant in ("student", "key"):
             pdf = c.get(f"/api/generations/{g['id']}/export", params={"variant": variant, "version": "A"})
             if pdf.status_code != 200 or not pdf.content.startswith(b"%PDF"):

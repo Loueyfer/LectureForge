@@ -54,7 +54,8 @@ BLOOM_GUIDE = (
 FORMAT_RULES = (
     "Formatting: write questions and solutions in Markdown. Write ALL mathematics in LaTeX: $...$ inline and "
     "$$...$$ for display equations. For multiple-choice items put the options ONLY in the `options` array "
-    "(labels A, B, C, ...), never inside the question text."
+    "(labels A, B, C, ...), never inside the question text. Never mention source ids like [S3] in questions, "
+    "options or answers (list them only in `source_ids`); solutions may refer to the lecture by name."
 )
 
 

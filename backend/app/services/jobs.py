@@ -130,6 +130,25 @@ class Worker:
                 .values(status="queued", stage="queued", message="Re-queued after worker restart")
             )
 
+    async def schedule_reembedding(self) -> None:
+        """If the configured embedding model changed, queue one re-embed job per affected professor."""
+        from app.embeddings.base import get_embedder
+
+        try:
+            model = get_embedder().model_name
+            async with session_scope() as db:
+                owners = (await db.execute(text(
+                    "SELECT DISTINCT c.owner_id FROM chunks c WHERE NOT EXISTS (SELECT 1 FROM chunk_embeddings e "
+                    "WHERE e.chunk_id = c.id AND e.model = :m) AND NOT EXISTS (SELECT 1 FROM jobs j WHERE "
+                    "j.owner_id = c.owner_id AND j.kind = 'reembed' AND j.status IN ('queued', 'running'))"),
+                    {"m": model})).scalars().all()
+                for owner in owners:
+                    await enqueue(db, owner, "reembed", {"reason": f"embedding model changed to {model}"})
+            if owners:
+                log.info("queued re-embedding for %d professor(s) (model %s)", len(owners), model)
+        except Exception as e:  # noqa: BLE001
+            log.warning("could not check embeddings: %s", e)
+
     async def claim(self) -> uuid.UUID | None:
         async with session_scope() as db:
             row = await db.execute(
@@ -146,6 +165,7 @@ class Worker:
         import app.services.registry  # noqa: F401
 
         await self.recover_orphans()
+        await self.schedule_reembedding()
         sem = asyncio.Semaphore(self.concurrency)
         log.info("worker started (concurrency=%d, gpu_exclusive=%s)", self.concurrency, self.gpu_exclusive)
         while not self._stop.is_set():

@@ -189,6 +189,9 @@ async def regenerate_item_job(ctx: JobContext) -> dict[str, Any]:
             raise RuntimeError("item was deleted")
         hist = list(item.history or [])
         hist.append({"at": utcnow().isoformat(), "instruction": request, "previous": snap})
+        from app.services.persist import _humanize_item
+
+        new = _humanize_item(new, reg.sources)
         item.history = hist[-10:]
         for k, v in new.items():
             setattr(item, k, v)

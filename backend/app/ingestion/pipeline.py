@@ -28,7 +28,7 @@ from app.models import BankQuestion, Chunk, ChunkEmbedding, Lecture, LecturePage
 from app.services.jobs import JobContext, job_handler
 
 log = logging.getLogger(__name__)
-PIPELINE_VERSION = "1.0"
+PIPELINE_VERSION = "1.1"
 
 
 def _vision_text_to_blocks(text_: str, page: int) -> list[dict]:

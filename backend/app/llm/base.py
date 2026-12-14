@@ -92,24 +92,30 @@ class LLMClient(abc.ABC):
 
 
 def inline_json_schema(schema: dict[str, Any]) -> dict[str, Any]:
-    """Resolve $ref/$defs and drop keys most structured-output backends dislike."""
-    defs = schema.get("$defs", {}) or schema.get("definitions", {})
+    """Resolve $ref/$defs and drop metadata keys most structured-output backends dislike.
 
-    def resolve(node: Any, depth: int = 0) -> Any:
-        if depth > 20:
+    Metadata keys (title, default, examples) are only dropped on schema nodes, never inside a `properties`
+    mapping, where they are field names (e.g. a model field called `title`)."""
+    defs = schema.get("$defs", {}) or schema.get("definitions", {})
+    drop = {"$defs", "definitions", "title", "default", "examples"}
+
+    def resolve(node: Any, depth: int = 0, field_map: bool = False) -> Any:
+        if depth > 40:
             return {}
         if isinstance(node, dict):
-            if "$ref" in node:
+            if not field_map and "$ref" in node:
                 name = node["$ref"].split("/")[-1]
                 target = dict(defs.get(name, {}))
-                extra = {k: v for k, v in node.items() if k != "$ref"}
-                target.update(extra)
+                target.update({k: v for k, v in node.items() if k != "$ref"})
                 return resolve(target, depth + 1)
             out = {}
             for k, v in node.items():
-                if k in ("$defs", "definitions", "title", "default", "examples"):
+                if field_map:  # k is a field name, v is its schema
+                    out[k] = resolve(v, depth + 1)
+                elif k in drop:
                     continue
-                out[k] = resolve(v, depth + 1)
+                else:
+                    out[k] = resolve(v, depth + 1, field_map=(k == "properties"))
             return out
         if isinstance(node, list):
             return [resolve(x, depth + 1) for x in node]

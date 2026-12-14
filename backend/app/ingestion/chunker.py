@@ -55,7 +55,7 @@ def _split_long(text: str, max_chars: int) -> list[str]:
 
 def chunk_blocks(blocks: list[PageBlock], cfg: IngestionConfig) -> list[ChunkDraft]:
     target, max_chars, overlap = cfg.chunk_target_chars, cfg.chunk_max_chars, cfg.chunk_overlap_chars
-    min_section = target // 2
+    min_section = target // 3  # smaller sections (e.g. a near-empty slide) are merged with the next one
     chunks: list[ChunkDraft] = []
     stack: list[tuple[int, str]] = []  # (level, title)
 

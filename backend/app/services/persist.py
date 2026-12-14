@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from typing import Any
 
@@ -12,8 +13,43 @@ from app.db.session import session_scope
 from app.models import BankQuestion, Generation, GenerationItem
 
 
+_SID = re.compile(r"\s?[\[(]?\b(?:sources?\s+)?(S\d+(?:\s*,\s*S\d+)*)\b[\])]?", re.I)
+
+
+def humanize_sources(text: str, sources: dict) -> str:
+    """Replace internal source ids ([S3], (S1, S2)) with readable citations: (Lecture title, p. 4)."""
+    if not text or not sources:
+        return text
+
+    def repl(m: re.Match[str]) -> str:
+        ids = [x.strip().upper() for x in m.group(1).split(",")]
+        known = [sources[i] for i in ids if i in sources]
+        if not known:
+            return m.group(0)
+        parts = []
+        for s in known:
+            pages = f"p. {s['page_start']}" if s["page_start"] == s["page_end"] else f"pp. {s['page_start']}–{s['page_end']}"
+            label = f"{s['lecture_title']}, {pages}"
+            if label not in parts:
+                parts.append(label)
+        return " (" + "; ".join(parts) + ")"
+
+    return _SID.sub(repl, text)
+
+
+def _humanize_item(it: dict[str, Any], sources: dict) -> dict[str, Any]:
+    it = dict(it)
+    for k in ("question", "answer", "solution"):
+        if isinstance(it.get(k), str):
+            it[k] = humanize_sources(it[k], sources)
+    if it.get("options"):
+        it["options"] = [{**o, "text": humanize_sources(o.get("text", ""), sources)} for o in it["options"]]
+    return it
+
+
 def _row(gen_id: uuid.UUID, it: dict[str, Any], position: int, version: str, sources: dict,
          fallback_sids: list[str]) -> GenerationItem:
+    it = _humanize_item(it, sources)
     return GenerationItem(
         generation_id=gen_id, position=position, version=version, group_key=f"q{it.get('slot', position)}",
         kind=it.get("kind", "question"), item_type=it.get("item_type", "short_answer"), topic=(it.get("topic") or "")[:300],

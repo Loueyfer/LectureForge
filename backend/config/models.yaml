@@ -89,8 +89,8 @@ ingestion:
   min_figure_px: 140                              # ignore tiny images/logos
   max_vision_calls: 80                            # per document
   page_image_scale: 1.6
-  chunk_target_chars: 1400
-  chunk_max_chars: 2200
+  chunk_target_chars: 900
+  chunk_max_chars: 1600
   chunk_overlap_chars: 150
 
 pipeline:

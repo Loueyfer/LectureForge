@@ -88,15 +88,17 @@ def _default_points(item_type: str, difficulty: str) -> float:
 def normalize_blueprint(bp: Blueprint, n: int, types: list[str], counts: dict[str, int],
                         total_points: int | None, fallback_topics: list[str]) -> Blueprint:
     slots = [s.model_copy() for s in bp.slots if s.topic.strip()][:n]
+    planned = len(slots)
     i = 0
     while len(slots) < n:
-        if slots:
-            src = slots[i % len(slots)]
-            slots.append(src.model_copy(update={"focus": f"another aspect of {src.topic}"}))
-        else:
+        if planned:  # planner returned too few slots: re-use its topics for other aspects / item types
+            src = slots[i % planned]
+            slots.append(src.model_copy(update={"focus": f"another aspect of {src.topic}",
+                                                "item_type": types[(len(slots)) % len(types)]}))
+        else:  # no blueprint at all: spread over the lecture topics and the allowed item types
             topic = fallback_topics[i % len(fallback_topics)] if fallback_topics else "Core concepts"
             slots.append(BlueprintSlot(slot=0, topic=topic, search_query=topic, item_type=types[i % len(types)],
-                                       difficulty="medium", bloom_level="understand", points=1))
+                                       difficulty="medium", bloom_level="understand", points=0))
         i += 1
     for idx, s in enumerate(slots, 1):
         s.slot = idx

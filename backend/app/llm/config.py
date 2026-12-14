@@ -94,8 +94,8 @@ class IngestionConfig(BaseModel):
     min_figure_px: int = 140
     max_vision_calls: int = 80
     page_image_scale: float = 1.6
-    chunk_target_chars: int = 1400
-    chunk_max_chars: int = 2200
+    chunk_target_chars: int = 900
+    chunk_max_chars: int = 1600
     chunk_overlap_chars: int = 150
 
 

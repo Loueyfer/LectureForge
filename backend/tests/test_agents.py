@@ -227,3 +227,32 @@ async def test_generation_requires_ready_owned_lectures(client):
     r = await client.post("/api/generations", json={"course_id": course["id"], "lecture_ids": lids,
                                                     "content_type": "quiz"}, headers=other)
     assert r.status_code == 404
+
+
+def test_inline_schema_keeps_fields_named_like_metadata():
+    from app.llm.base import inline_json_schema
+
+    s = inline_json_schema(Blueprint.model_json_schema())
+    assert "title" in s["properties"] and "title" in s["required"]
+    slot = s["properties"]["slots"]["items"]
+    assert "$ref" not in str(s) and "topic" in slot["properties"]
+    assert "title" not in slot  # metadata removed
+
+
+def test_fallback_blueprint_spreads_topics_and_types():
+    counts = difficulty_counts(6, {"easy": 30, "medium": 50, "hard": 20})
+    bp = normalize_blueprint(Blueprint(title="t", slots=[]), 6, ["multiple_choice", "true_false", "short_answer"],
+                             counts, None, ["A", "B", "C", "D"])
+    assert [s.topic for s in bp.slots[:4]] == ["A", "B", "C", "D"]
+    assert {s.item_type for s in bp.slots} == {"multiple_choice", "true_false", "short_answer"}
+    assert all(s.points > 0 for s in bp.slots)
+
+
+def test_source_ids_are_humanized():
+    from app.services.persist import humanize_sources
+
+    src = {"S1": {"lecture_title": "Optimization", "page_start": 4, "page_end": 5},
+           "S2": {"lecture_title": "Optimization", "page_start": 7, "page_end": 7}}
+    out = humanize_sources("According to [S1], the update is defined (S2). See S1, S2. Size S9 stays.", src)
+    assert "[S1]" not in out and "(S2)" not in out
+    assert "(Optimization, pp. 4–5)" in out and "(Optimization, p. 7)" in out and "S9" in out
