@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LectureForge deck</title>
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a33; --panel2:#18223f; --line:#26335a; --text:#e8ecf8; --muted:#93a0c3;
+  --accent:#7c8cff; --accent2:#4fd1c5; --warn:#f6ad55; --bad:#fc8181; --good:#68d391; --pink:#f687b3;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f4f6fc; --panel:#ffffff; --panel2:#eef1fa; --line:#d6dcef; --text:#18203a; --muted:#5b6788;
+  --accent:#4554e0; --accent2:#0f9e91; --warn:#c77712; --bad:#d64545; --good:#2f9e55; --pink:#c2417d;
+  --shadow:0 10px 30px rgba(30,40,90,.12);
+}}
+:root[data-theme="light"]{
+  --bg:#f4f6fc; --panel:#ffffff; --panel2:#eef1fa; --line:#d6dcef; --text:#18203a; --muted:#5b6788;
+  --accent:#4554e0; --accent2:#0f9e91; --warn:#c77712; --bad:#d64545; --good:#2f9e55; --pink:#c2417d;
+  --shadow:0 10px 30px rgba(30,40,90,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.deck{height:100vh;overflow:hidden;position:relative}
+.slide{position:absolute;inset:0;padding:56px 72px 80px;display:none;flex-direction:column;gap:22px;overflow:auto}
+.slide.active{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(34px,5vw,64px);margin:0;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:clamp(24px,3vw,38px);margin:0;letter-spacing:-.01em}
+h3{margin:0 0 6px;font-size:17px}
+.kicker{color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+.sub{color:var(--muted);font-size:18px;max-width:900px;line-height:1.5}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.card p{margin:4px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
+.big{font-size:44px;font-weight:800;letter-spacing:-.02em}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:15px}
+.icon{font-size:26px}
+.muted{color:var(--muted)}
+.accent{color:var(--accent)} .accent2{color:var(--accent2)} .good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+svg{max-width:100%;height:auto}
+svg text{fill:var(--text);font-family:inherit}
+.box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.boxA{fill:var(--panel2);stroke:var(--accent);stroke-width:2}
+.boxG{fill:var(--panel2);stroke:var(--accent2);stroke-width:2}
+.boxW{fill:var(--panel2);stroke:var(--warn);stroke-width:2}
+.boxP{fill:var(--panel2);stroke:var(--pink);stroke-width:2}
+.arrow{stroke:var(--muted);stroke-width:2;fill:none;marker-end:url(#ah)}
+.arrowA{stroke:var(--accent);stroke-width:2.2;fill:none;marker-end:url(#ahA)}
+.arrowW{stroke:var(--warn);stroke-width:2.2;fill:none;stroke-dasharray:6 5;marker-end:url(#ahW)}
+.small{font-size:13px}.tiny{font-size:11px}
+.lbl{fill:var(--muted);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+code{background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0}
+details summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+details summary::before{content:"＋ ";color:var(--accent)}
+details[open] summary::before{content:"－ "}
+details p,details li{color:var(--muted);line-height:1.5;font-size:15px}
+.qa{display:grid;gap:10px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:10px;align-items:center;z-index:5}
+.nav button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 14px;font-size:15px;cursor:pointer}
+.nav button:hover{border-color:var(--accent)}
+.counter{color:var(--muted);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s;z-index:5}
+.bar{height:22px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.barrow{display:grid;grid-template-columns:210px 1fr 90px;gap:12px;align-items:center;font-size:15px;margin:8px 0}
+.track{background:var(--panel2);border-radius:6px;border:1px solid var(--line)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.flow .step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:120px;text-align:center}
+.flow .step b{display:block;font-size:15px}.flow .step span{font-size:12px;color:var(--muted)}
+.flow .to{color:var(--muted);font-size:22px}
+.callout{border-left:4px solid var(--accent);background:var(--panel2);padding:12px 16px;border-radius:0 12px 12px 0;font-size:16px}
+.say{border-left:4px solid var(--good);background:var(--panel2);padding:12px 16px;border-radius:0 12px 12px 0;font-size:16px}
+.say::before{content:"🗣  Say it like this: ";font-weight:700;color:var(--good)}
+.themebtn{position:fixed;top:14px;right:16px;z-index:6;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:6px 10px;cursor:pointer}
+@media (max-width:900px){
+  .slide{padding:40px 16px 90px}
+  .g2,.g3,.g4,.qa{grid-template-columns:1fr}
+  .barrow{grid-template-columns:120px 1fr 60px;font-size:13px}
+}
+@media print{ .slide{display:flex;position:relative;page-break-after:always;height:auto;min-height:100vh} .nav,.progress,.themebtn{display:none} .deck{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<button class="themebtn" id="themebtn" title="Toggle theme">◐</button>
+<div class="deck" id="deck">
+
+<!-- shared SVG markers -->
+<svg width="0" height="0" style="position:absolute"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker>
+<marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--accent)"/></marker>
+<marker id="ahW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--warn)"/></marker>
+</defs></svg>
+
+<!-- 1 TITLE -->
+<section class="slide">
+  <div class="kicker">Portfolio project · full-stack AI</div>
+  <h1>LectureForge</h1>
+  <div class="sub" style="font-size:22px">AI that writes exams, quizzes and study material <b>grounded in a professor's own lecture PDFs</b>, with a page citation for every question.</div>
+  <div class="flow" style="margin-top:10px">
+    <span class="pill">📄 PDFs in</span><span class="to">→</span>
+    <span class="pill">🔎 RAG</span><span class="to">→</span>
+    <span class="pill">🤖 10 AI agents</span><span class="to">→</span>
+    <span class="pill">✅ checked</span><span class="to">→</span>
+    <span class="pill">🖨️ PDF exam out</span>
+  </div>
+  <div class="grid g4" style="margin-top:auto">
+    <div class="card"><div class="big accent">7k</div><p>lines of Python (backend)</p></div>
+    <div class="card"><div class="big accent2">4.8k</div><p>lines of TypeScript (frontend)</p></div>
+    <div class="card"><div class="big good">40</div><p>automated tests, all passing</p></div>
+    <div class="card"><div class="big warn">11</div><p>content types it can generate</p></div>
+  </div>
+  <div class="muted small">← → arrow keys or the buttons below · this deck is your cheat-sheet for interviews</div>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="slide">
+  <div class="kicker">Why</div>
+  <h2>The problem</h2>
+  <div class="grid g3">
+    <div class="card"><div class="icon">⏳</div><h3>Exams take days</h3><p>Writing questions, solutions, rubrics and A/B versions by hand.</p></div>
+    <div class="card"><div class="icon">🤥</div><h3>ChatGPT hallucinates</h3><p>A generic chatbot invents facts that are not in <i>this</i> course.</p></div>
+    <div class="card"><div class="icon">🌍</div><h3>Mixed languages</h3><p>Slides in German, exam in English: normal at European universities.</p></div>
+  </div>
+  <h2 style="margin-top:12px">The solution</h2>
+  <div class="grid g3">
+    <div class="card"><div class="icon">📚</div><h3>RAG</h3><p>The AI may only use the professor's lectures, retrieved per question.</p></div>
+    <div class="card"><div class="icon">🧪</div><h3>Agents check agents</h3><p>A second AI solves each question; a third checks it against the sources.</p></div>
+    <div class="card"><div class="icon">🔗</div><h3>Citations</h3><p>Every item shows the lecture and page it came from.</p></div>
+  </div>
+  <div class="say">It's like having a teaching assistant that reads your slides, drafts the exam, double-checks every answer and tells you exactly which slide each question is based on.</div>
+</section>
+
+<!-- 3 FEATURES -->
+<section class="slide">
+  <div class="kicker">What it does</div>
+  <h2>Features</h2>
+  <div class="grid g3">
+    <div class="card"><h3>📝 11 content types</h3><p><span class="tag">Exam</span><span class="tag">Quiz</span><span class="tag">Homework</span><span class="tag">Practice set</span><span class="tag">Versions A/B/C</span><span class="tag">Solutions</span><span class="tag">Rubrics</span><span class="tag">Study guide</span><span class="tag">Summary</span><span class="tag">Flashcards</span><span class="tag">Glossary</span></p></div>
+    <div class="card"><h3>✏️ Review editor</h3><p>Rich text (TipTap) + LaTeX math. "Regenerate: make this harder". Undo.</p></div>
+    <div class="card"><h3>🖨️ PDF export</h3><p>Student version + answer key. Typst typesetting, any language.</p></div>
+    <div class="card"><h3>🏦 Question bank</h3><p>Save good questions, search by meaning, reuse, detect duplicates.</p></div>
+    <div class="card"><h3>🗺️ Coverage map</h3><p>Which lecture topics the exam covers, and which it misses.</p></div>
+    <div class="card"><h3>🔐 Accounts</h3><p>Each professor sees only their own data. EN + DE interface.</p></div>
+  </div>
+</section>
+
+<!-- 4 ARCHITECTURE -->
+<section class="slide">
+  <div class="kicker">Big picture</div>
+  <h2>Architecture</h2>
+  <svg viewBox="0 0 1100 430">
+    <rect class="box" x="10" y="170" width="130" height="70" rx="12"/><text x="75" y="200" text-anchor="middle" font-weight="700">Browser</text><text x="75" y="222" text-anchor="middle" class="lbl">professor</text>
+    <rect class="boxA" x="190" y="160" width="170" height="90" rx="12"/><text x="275" y="195" text-anchor="middle" font-weight="700">Next.js 16</text><text x="275" y="217" text-anchor="middle" class="lbl">React · shadcn/ui · TipTap</text><text x="275" y="236" text-anchor="middle" class="lbl">port 3000</text>
+    <rect class="boxA" x="410" y="160" width="170" height="90" rx="12"/><text x="495" y="195" text-anchor="middle" font-weight="700">FastAPI</text><text x="495" y="217" text-anchor="middle" class="lbl">REST API · auth · uploads</text><text x="495" y="236" text-anchor="middle" class="lbl">port 8000</text>
+    <rect class="boxG" x="630" y="160" width="170" height="90" rx="12"/><text x="715" y="195" text-anchor="middle" font-weight="700">Worker</text><text x="715" y="217" text-anchor="middle" class="lbl">background jobs</text><text x="715" y="236" text-anchor="middle" class="lbl">LangGraph agents</text>
+    <rect class="boxW" x="410" y="330" width="390" height="80" rx="12"/><text x="605" y="362" text-anchor="middle" font-weight="700">PostgreSQL + pgvector</text><text x="605" y="386" text-anchor="middle" class="lbl">data · vectors (HNSW) · full-text search · job queue</text>
+    <rect class="boxP" x="860" y="40" width="220" height="80" rx="12"/><text x="970" y="72" text-anchor="middle" font-weight="700">Ollama (GPU)</text><text x="970" y="95" text-anchor="middle" class="lbl">Qwen text · Qwen-VL · embeddings</text>
+    <rect class="boxP" x="860" y="165" width="220" height="80" rx="12"/><text x="970" y="197" text-anchor="middle" font-weight="700">Google Gemini</text><text x="970" y="220" text-anchor="middle" class="lbl">Flash · Pro (cloud)</text>
+    <rect class="boxP" x="860" y="290" width="220" height="80" rx="12"/><text x="970" y="322" text-anchor="middle" font-weight="700">Docling + Reranker</text><text x="970" y="345" text-anchor="middle" class="lbl">PDF parsing · ranking (CPU)</text>
+    <path class="arrow" d="M140 205 H186"/><path class="arrow" d="M360 205 H406"/>
+    <path class="arrowA" d="M580 205 H626"/><text x="603" y="195" text-anchor="middle" class="lbl tiny">jobs</text>
+    <path class="arrow" d="M495 250 V326"/><path class="arrow" d="M715 250 V326"/>
+    <path class="arrow" d="M800 190 L856 85"/><path class="arrow" d="M800 205 H856"/><path class="arrow" d="M800 220 L856 325"/>
+    <text x="275" y="140" text-anchor="middle" class="lbl">/api proxied → same origin</text>
+    <text x="10" y="30" font-weight="700" class="accent">6 Docker containers</text>
+    <text x="10" y="52" class="lbl">docker compose up -d</text>
+  </svg>
+  <div class="say">The browser talks to Next.js, which proxies /api to FastAPI. Slow work (reading PDFs, generating an exam) is put in a job queue in Postgres and done by a separate worker that calls the AI models.</div>
+</section>
+
+<!-- 5 STACK -->
+<section class="slide">
+  <div class="kicker">What I used and why</div>
+  <h2>Tech stack</h2>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+    <tr><td>Frontend</td><td>Next.js 16, TypeScript, Tailwind, shadcn/ui</td><td class="muted">modern React, typed, fast to build a clean UI</td></tr>
+    <tr><td>Editor</td><td>TipTap (stores Markdown) + KaTeX</td><td class="muted">rich text that still round-trips $LaTeX$ math</td></tr>
+    <tr><td>API</td><td>FastAPI, Pydantic, SQLAlchemy 2 (async)</td><td class="muted">async Python, automatic validation and docs</td></tr>
+    <tr><td>Database</td><td>PostgreSQL + pgvector</td><td class="muted">one DB for data, vectors, full-text search <i>and</i> the job queue</td></tr>
+    <tr><td>Agents</td><td>LangGraph</td><td class="muted">graph with loops (retry, rebalance), not just a straight chain</td></tr>
+    <tr><td>PDF parsing</td><td>Docling (+ pypdfium2 fallback)</td><td class="muted">layout, headings and tables, not just raw text</td></tr>
+    <tr><td>Local AI</td><td>Ollama: Qwen3.5-9B, Qwen3-VL-8B, Qwen3-Embedding</td><td class="muted">private, free, runs on one GPU</td></tr>
+    <tr><td>Cloud AI</td><td>Gemini Flash / Pro</td><td class="muted">stronger reasoning for exam writing</td></tr>
+    <tr><td>PDF export</td><td>Typst (+ cmarker, mitex)</td><td class="muted">LaTeX-quality output, full Unicode, fast, no TeX install</td></tr>
+    <tr><td>Ops</td><td>Docker Compose, Alembic, pytest, Playwright</td><td class="muted">one-command setup, migrations, tests</td></tr>
+  </table>
+</section>
+
+<!-- 6 RAG BASICS -->
+<section class="slide">
+  <div class="kicker">Core concept</div>
+  <h2>RAG in one picture</h2>
+  <svg viewBox="0 0 1100 300">
+    <rect class="box" x="10" y="30" width="200" height="90" rx="12"/><text x="110" y="70" text-anchor="middle" font-weight="700">Lecture PDF</text><text x="110" y="95" text-anchor="middle" class="lbl">100 pages</text>
+    <rect class="boxA" x="270" y="30" width="200" height="90" rx="12"/><text x="370" y="70" text-anchor="middle" font-weight="700">Chunks</text><text x="370" y="95" text-anchor="middle" class="lbl">~1 slide each</text>
+    <rect class="boxG" x="530" y="30" width="230" height="90" rx="12"/><text x="645" y="70" text-anchor="middle" font-weight="700">Vectors</text><text x="645" y="95" text-anchor="middle" class="lbl">[0.12, -0.4, … ] × 1024</text>
+    <rect class="boxW" x="820" y="30" width="260" height="90" rx="12"/><text x="950" y="70" text-anchor="middle" font-weight="700">pgvector index</text><text x="950" y="95" text-anchor="middle" class="lbl">"similar meaning = close"</text>
+    <path class="arrow" d="M210 75 H266"/><path class="arrow" d="M470 75 H526"/><path class="arrow" d="M760 75 H816"/>
+    <text x="10" y="18" class="lbl">ONCE, at upload</text>
+    <text x="10" y="168" class="lbl">EVERY question</text>
+    <rect class="box" x="10" y="180" width="200" height="90" rx="12"/><text x="110" y="220" text-anchor="middle" font-weight="700">"Write a question</text><text x="110" y="242" text-anchor="middle" font-weight="700">on learning rates"</text>
+    <rect class="boxW" x="270" y="180" width="200" height="90" rx="12"/><text x="370" y="220" text-anchor="middle" font-weight="700">Search</text><text x="370" y="245" text-anchor="middle" class="lbl">top 5 chunks</text>
+    <rect class="boxP" x="530" y="180" width="230" height="90" rx="12"/><text x="645" y="215" text-anchor="middle" font-weight="700">LLM prompt</text><text x="645" y="238" text-anchor="middle" class="lbl">"use ONLY these sources</text><text x="645" y="255" text-anchor="middle" class="lbl">[S1] p.3 … [S2] p.4"</text>
+    <rect class="boxG" x="820" y="180" width="260" height="90" rx="12"/><text x="950" y="220" text-anchor="middle" font-weight="700">Grounded question</text><text x="950" y="245" text-anchor="middle" class="lbl">+ citation "Lecture 3, p. 3"</text>
+    <path class="arrow" d="M210 225 H266"/><path class="arrow" d="M470 225 H526"/><path class="arrow" d="M760 225 H816"/>
+    <path class="arrowA" d="M950 120 C 950 150, 370 140, 370 176"/>
+  </svg>
+  <div class="say">RAG = Retrieval-Augmented Generation. Instead of trusting the model's memory, I first search the professor's own material and paste the best passages into the prompt, so the answer is based on those passages, and I can cite them.</div>
+</section>
+
+<!-- 7 INGESTION -->
+<section class="slide">
+  <div class="kicker">Step 1 · upload</div>
+  <h2>Ingestion pipeline</h2>
+  <div class="flow">
+    <div class="step"><b>✅ Validate</b><span>type · size · %PDF</span></div><span class="to">→</span>
+    <div class="step"><b>📐 Docling</b><span>layout · tables</span></div><span class="to">→</span>
+    <div class="step" style="border-color:var(--pink)"><b>👁️ Qwen-VL</b><span>only scans & figures</span></div><span class="to">→</span>
+    <div class="step"><b>🌍 Language</b><span>en / de / …</span></div><span class="to">→</span>
+    <div class="step"><b>✂️ Chunk</b><span>by heading + pages</span></div><span class="to">→</span>
+    <div class="step"><b>🔢 Embed</b><span>Qwen3-Embedding</span></div><span class="to">→</span>
+    <div class="step"><b>🏷️ Topics</b><span>for coverage map</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Real run (7-slide deck)</h3>
+      <div class="barrow"><span>First upload</span><div class="track"><div class="bar" style="width:100%"></div></div><b>418 s</b></div>
+      <div class="barrow"><span>After tuning</span><div class="track"><div class="bar" style="width:12%"></div></div><b>51 s</b></div>
+      <div class="barrow"><span>Same file again</span><div class="track"><div class="bar" style="width:2%"></div></div><b>~0 s</b></div>
+      <p>First run included downloading models. Identical files are never processed twice (SHA-256 hash cache).</p>
+    </div>
+    <div class="card">
+      <h3>What the vision model read</h3>
+      <p>📈 A chart → <i>"Figure 3.1: Training loss… red line = lr 1.0 (too large)…"</i></p>
+      <p>🖨️ A scanned page → text + the formula as LaTeX:<br><code>\eta_t = \eta_{min} + ½(\eta_{max}-\eta_{min})(1+\cos(\pi t/T))</code></p>
+      <p>Title slides are skipped: no need to waste the GPU on them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 VISION ROUTING -->
+<section class="slide">
+  <div class="kicker">Smart routing</div>
+  <h2>Which pages go to the vision model?</h2>
+  <svg viewBox="0 0 1100 330">
+    <rect class="boxA" x="420" y="10" width="260" height="60" rx="12"/><text x="550" y="46" text-anchor="middle" font-weight="700">For each page</text>
+    <rect class="box" x="420" y="110" width="260" height="60" rx="30"/><text x="550" y="146" text-anchor="middle">text &lt; 200 characters?</text>
+    <rect class="box" x="90" y="210" width="260" height="60" rx="30"/><text x="220" y="246" text-anchor="middle">almost empty or has image?</text>
+    <rect class="boxG" x="760" y="210" width="300" height="60" rx="12"/><text x="910" y="236" text-anchor="middle" font-weight="700">Docling text is enough</text><text x="910" y="256" text-anchor="middle" class="lbl">(figures/formulas still sent alone)</text>
+    <rect class="boxP" x="10" y="290" width="200" height="36" rx="10"/><text x="110" y="314" text-anchor="middle" font-weight="700">→ Qwen-VL reads page</text>
+    <rect class="box" x="240" y="290" width="200" height="36" rx="10"/><text x="340" y="314" text-anchor="middle">→ skip (title slide)</text>
+    <path class="arrow" d="M550 70 V106"/>
+    <path class="arrow" d="M480 170 L300 206"/><text x="370" y="185" class="lbl">yes</text>
+    <path class="arrow" d="M620 170 L830 206"/><text x="740" y="185" class="lbl">no</text>
+    <path class="arrow" d="M170 270 L130 286"/><text x="120" y="282" class="lbl">yes</text>
+    <path class="arrow" d="M270 270 L320 286"/><text x="305" y="282" class="lbl">no</text>
+  </svg>
+  <div class="grid g3">
+    <div class="card"><h3>💾 Cached</h3><p>Vision results stored by image hash: never pay twice.</p></div>
+    <div class="card"><h3>🛟 Fallback</h3><p>If Qwen-VL output looks bad (empty, refusal, repetition) → Gemini.</p></div>
+    <div class="card"><h3>🧠 GPU friendly</h3><p>Vision model is unloaded after ingestion to free VRAM.</p></div>
+  </div>
+</section>
+
+<!-- 9 RETRIEVAL -->
+<section class="slide">
+  <div class="kicker">Step 2 · search</div>
+  <h2>Hybrid retrieval</h2>
+  <svg viewBox="0 0 1100 290">
+    <rect class="box" x="10" y="110" width="170" height="70" rx="12"/><text x="95" y="140" text-anchor="middle" font-weight="700">Query</text><text x="95" y="162" text-anchor="middle" class="lbl">"learning rate"</text>
+    <rect class="boxA" x="240" y="20" width="250" height="80" rx="12"/><text x="365" y="52" text-anchor="middle" font-weight="700">Vector search</text><text x="365" y="76" text-anchor="middle" class="lbl">meaning · cross-language</text>
+    <rect class="boxW" x="240" y="190" width="250" height="80" rx="12"/><text x="365" y="222" text-anchor="middle" font-weight="700">Keyword search (FTS)</text><text x="365" y="246" text-anchor="middle" class="lbl">exact terms · German stemming</text>
+    <rect class="boxG" x="560" y="105" width="200" height="80" rx="12"/><text x="660" y="137" text-anchor="middle" font-weight="700">RRF merge</text><text x="660" y="161" text-anchor="middle" class="lbl">Σ 1 / (60 + rank)</text>
+    <rect class="boxP" x="820" y="105" width="130" height="80" rx="12"/><text x="885" y="137" text-anchor="middle" font-weight="700">Rerank</text><text x="885" y="161" text-anchor="middle" class="lbl">top 30</text>
+    <rect class="box" x="990" y="105" width="100" height="80" rx="12"/><text x="1040" y="137" text-anchor="middle" font-weight="700">Top 5</text><text x="1040" y="161" text-anchor="middle" class="lbl">+ pages</text>
+    <path class="arrow" d="M180 135 L236 70"/><path class="arrow" d="M180 155 L236 220"/>
+    <path class="arrow" d="M490 60 L556 130"/><path class="arrow" d="M490 230 L556 160"/>
+    <path class="arrow" d="M760 145 H816"/><path class="arrow" d="M950 145 H986"/>
+  </svg>
+  <div class="grid g3">
+    <div class="card"><h3>Why both?</h3><p>Vectors find <i>meaning</i>; keywords find exact names like "Adam" or "Lipschitz". Together they're better than either alone.</p></div>
+    <div class="card"><h3>RRF</h3><p>Reciprocal Rank Fusion merges lists by <b>rank</b>, not score, so the two different score scales don't matter.</p></div>
+    <div class="card"><h3>Reranker</h3><p>Qwen3-Reranker reads query + passage <i>together</i> (more accurate, slower), so only the top 30 are reranked.</p></div>
+  </div>
+</section>
+
+<!-- 10 CROSS LINGUAL -->
+<section class="slide">
+  <div class="kicker">Multilingual</div>
+  <h2>English question → German slides</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>🧭 Path 1: multilingual embeddings</h3>
+      <p>"learning rate" and "Lernrate" land close together in vector space.</p>
+      <svg viewBox="0 0 460 200">
+        <circle cx="120" cy="80" r="9" fill="var(--accent)"/><text x="136" y="85" class="small">learning rate (EN)</text>
+        <circle cx="150" cy="110" r="9" fill="var(--accent2)"/><text x="166" y="115" class="small">Lernrate (DE)</text>
+        <circle cx="360" cy="160" r="9" fill="var(--muted)"/><text x="300" y="190" class="small">Dropout (DE)</text>
+        <circle cx="330" cy="40" r="9" fill="var(--muted)"/><text x="345" y="45" class="small">Adam (EN)</text>
+        <ellipse cx="135" cy="95" rx="70" ry="45" fill="none" stroke="var(--good)" stroke-dasharray="4 4"/>
+      </svg>
+    </div>
+    <div class="card">
+      <h3>🔤 Path 2: query translation</h3>
+      <p>Keyword search needs the same words, so the local LLM translates the query into each lecture's language (cached).</p>
+      <div class="flow" style="margin-top:12px"><span class="pill">learning rate</span><span class="to">→</span><span class="pill">Lernrate</span><span class="to">→</span><span class="pill">german FTS ✓</span></div>
+      <p style="margin-top:14px">Postgres text-search config chosen <b>per chunk</b> from the detected language: <code>english</code>, <code>german</code>, …</p>
+    </div>
+  </div>
+  <div class="callout">✅ Tested with the real model: English questions found the correct German pages ("Backpropagation/Kettenregel" p.2, "Lernrate … divergiert" p.1).</div>
+</section>
+
+<!-- 11 AGENTS -->
+<section class="slide">
+  <div class="kicker">Step 3 · generate</div>
+  <h2>The agent pipeline (LangGraph)</h2>
+  <svg viewBox="0 -40 1100 370">
+    <g font-size="14">
+    <rect class="boxA" x="10"  y="40" width="120" height="56" rx="10"/><text x="70"  y="66" text-anchor="middle" font-weight="700">Planner</text><text x="70" y="85" text-anchor="middle" class="lbl tiny">blueprint</text>
+    <rect class="box"  x="160" y="40" width="120" height="56" rx="10"/><text x="220" y="66" text-anchor="middle" font-weight="700">Retriever</text><text x="220" y="85" text-anchor="middle" class="lbl tiny">sources/topic</text>
+    <rect class="boxP" x="310" y="40" width="120" height="56" rx="10"/><text x="370" y="66" text-anchor="middle" font-weight="700">Generator</text><text x="370" y="85" text-anchor="middle" class="lbl tiny">writes items</text>
+    <rect class="boxG" x="460" y="40" width="120" height="56" rx="10"/><text x="520" y="66" text-anchor="middle" font-weight="700">Solver</text><text x="520" y="85" text-anchor="middle" class="lbl tiny">solves blind</text>
+    <rect class="boxW" x="610" y="40" width="120" height="56" rx="10"/><text x="670" y="66" text-anchor="middle" font-weight="700">Validator</text><text x="670" y="85" text-anchor="middle" class="lbl tiny">grounded?</text>
+    <rect class="box"  x="760" y="40" width="120" height="56" rx="10"/><text x="820" y="66" text-anchor="middle" font-weight="700">Calibrator</text><text x="820" y="85" text-anchor="middle" class="lbl tiny">Bloom · difficulty</text>
+    <rect class="box"  x="910" y="40" width="160" height="56" rx="10"/><text x="990" y="66" text-anchor="middle" font-weight="700">Duplicates</text><text x="990" y="85" text-anchor="middle" class="lbl tiny">vs question bank</text>
+    <rect class="box"  x="760" y="200" width="120" height="56" rx="10"/><text x="820" y="226" text-anchor="middle" font-weight="700">Rubric</text><text x="820" y="245" text-anchor="middle" class="lbl tiny">grading criteria</text>
+    <rect class="box"  x="910" y="200" width="160" height="56" rx="10"/><text x="990" y="226" text-anchor="middle" font-weight="700">Variants</text><text x="990" y="245" text-anchor="middle" class="lbl tiny">versions B, C</text>
+    <rect class="boxG" x="610" y="200" width="120" height="56" rx="10"/><text x="670" y="226" text-anchor="middle" font-weight="700">Formatter</text><text x="670" y="245" text-anchor="middle" class="lbl tiny">JSON → PDF</text>
+    </g>
+    <path class="arrow" d="M130 68 H156"/><path class="arrow" d="M280 68 H306"/><path class="arrow" d="M430 68 H456"/><path class="arrow" d="M580 68 H606"/><path class="arrow" d="M730 68 H756"/><path class="arrow" d="M880 68 H906"/>
+    <path class="arrow" d="M990 96 V196"/><path class="arrow" d="M906 228 H884"/><path class="arrow" d="M756 228 H734"/>
+    <path class="arrowW" d="M670 40 C 670 0, 370 0, 370 36"/><text x="520" y="-22" text-anchor="middle" class="small warn">❌ failed → retry with feedback (max 2)</text>
+    <path class="arrowW" d="M820 96 C 820 160, 370 160, 370 100"/><text x="600" y="178" text-anchor="middle" class="small warn">difficulty off → rewrite some (1 round)</text>
+    <text x="10" y="300" class="lbl">Summaries, flashcards, glossary, study guide → a shorter graph on the local model only.</text>
+  </svg>
+  <div class="say">It's a graph, not a straight chain: if the validator rejects an item, it goes back to the generator with the reason, at most twice. If it still fails, it's kept but flagged for the professor. Nothing is silently dropped.</div>
+</section>
+
+<!-- 12 VALIDATION NUMBERS -->
+<section class="slide">
+  <div class="kicker">Quality control</div>
+  <h2>How an item gets "Verified"</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Three independent checks</h3>
+      <table>
+        <tr><td>🎯 MC / true-false</td><td class="muted">solver's choice == key (deterministic)</td></tr>
+        <tr><td>🔢 Numerical</td><td class="muted">numbers equal within 2 %</td></tr>
+        <tr><td>✍️ Free text</td><td class="muted">LLM judges "same meaning?"</td></tr>
+        <tr><td>📚 Grounded</td><td class="muted">validator reads cited sources</td></tr>
+        <tr><td>🧩 Clear</td><td class="muted">exactly one correct answer</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Real quiz run (6 items, local Qwen)</h3>
+      <svg viewBox="0 0 460 220">
+        <text x="0" y="20" class="lbl">validation round</text>
+        <g>
+          <text x="0" y="60">Round 1</text><rect x="90" y="44" width="300" height="24" rx="5" fill="var(--good)"/><rect x="390" y="44" width="60" height="24" rx="5" fill="var(--warn)"/><text x="240" y="61" text-anchor="middle" style="fill:#fff" font-weight="700">5 passed</text><text x="420" y="61" text-anchor="middle" style="fill:#fff" font-weight="700">1</text>
+          <text x="0" y="110">Round 2</text><rect x="90" y="94" width="60" height="24" rx="5" fill="var(--warn)"/><text x="120" y="111" text-anchor="middle" style="fill:#fff" font-weight="700">1</text><text x="160" y="111" class="lbl">sent back again</text>
+          <text x="0" y="160">Round 3</text><rect x="90" y="144" width="60" height="24" rx="5" fill="var(--good)"/><text x="120" y="161" text-anchor="middle" style="fill:#fff" font-weight="700">1</text><text x="160" y="161" class="lbl">passed ✓</text>
+        </g>
+        <text x="0" y="205" class="small">Result: 6/6 verified · 0 flagged · 219 s</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 13 MODEL ROUTING -->
+<section class="slide">
+  <div class="kicker">LLM layer</div>
+  <h2>One config file routes every agent</h2>
+  <div class="grid g2">
+    <div class="card">
+      <table>
+        <tr><th>Agent</th><th>Model</th><th>Fallback</th></tr>
+        <tr><td>planner, validator</td><td class="accent2">Gemini Flash</td><td>Qwen</td></tr>
+        <tr><td>generator, solver</td><td class="accent2">Gemini Pro</td><td>Qwen</td></tr>
+        <tr><td>summaries, flashcards</td><td class="accent">Qwen 9B</td><td>Gemini</td></tr>
+        <tr><td>vision</td><td class="accent">Qwen-VL</td><td>Gemini</td></tr>
+        <tr><td>embeddings, rerank</td><td class="accent">Qwen3 (local)</td><td>—</td></tr>
+      </table>
+      <p style="margin-top:8px"><code>backend/config/models.yaml</code>: change one word to move a task.</p>
+    </div>
+    <div class="card">
+      <h3>What the LLM client handles</h3>
+      <div class="flow" style="flex-direction:column;align-items:stretch">
+        <div class="step" style="text-align:left"><b>⏱️ 429 rate limit</b><span>exponential backoff + jitter, honours retry-after</span></div>
+        <div class="step" style="text-align:left"><b>🔀 Fallback</b><span>Gemini down / no key → local Qwen automatically</span></div>
+        <div class="step" style="text-align:left"><b>🧾 JSON schema</b><span>Pydantic validation → error fed back → model repairs (×2)</span></div>
+        <div class="step" style="text-align:left"><b>📊 Usage log</b><span>tokens, latency, success per agent → settings page</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 GPU / JOBS -->
+<section class="slide">
+  <div class="kicker">Running on one PC</div>
+  <h2>VRAM budget &amp; background jobs</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>12 GB GPU can't hold everything</h3>
+      <svg viewBox="0 0 460 200">
+        <rect x="0" y="30" width="440" height="40" rx="8" fill="var(--panel2)" stroke="var(--line)"/>
+        <rect x="0" y="30" width="242" height="40" rx="8" fill="var(--accent)"/><text x="121" y="56" text-anchor="middle" style="fill:#fff" font-weight="700">Qwen3.5 9B · 6.6</text>
+        <rect x="244" y="30" width="24" height="40" fill="var(--accent2)"/><text x="256" y="90" text-anchor="middle" class="lbl tiny">embed 0.6</text>
+        <text x="440" y="22" text-anchor="end" class="lbl">12 GB</text>
+        <rect x="0" y="120" width="440" height="40" rx="8" fill="var(--panel2)" stroke="var(--line)"/>
+        <rect x="0" y="120" width="228" height="40" rx="8" fill="var(--pink)"/><text x="114" y="146" text-anchor="middle" style="fill:#fff" font-weight="700">Qwen-VL 8B · 6.2</text>
+        <text x="0" y="185" class="lbl">ingestion ≠ generation at the same time → swap models</text>
+      </svg>
+    </div>
+    <div class="card">
+      <h3>Job queue = a Postgres table</h3>
+      <table class="small">
+        <tr><td><code>FOR UPDATE SKIP LOCKED</code></td><td class="muted">many workers, no double work</td></tr>
+        <tr><td>advisory lock</td><td class="muted">only one GPU-heavy job at a time</td></tr>
+        <tr><td>heartbeat 30 s</td><td class="muted">crashed job re-queued after 2 min</td></tr>
+        <tr><td>progress rows</td><td class="muted">UI polls: "Generating 4/10…"</td></tr>
+      </table>
+      <p>No Redis/Celery needed: one fewer service to run.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 DATA MODEL -->
+<section class="slide">
+  <div class="kicker">Database</div>
+  <h2>Data model</h2>
+  <svg viewBox="0 0 1100 340">
+    <g class="small">
+    <rect class="boxA" x="20" y="20" width="160" height="50" rx="10"/><text x="100" y="50" text-anchor="middle" font-weight="700">users</text>
+    <rect class="boxA" x="240" y="20" width="160" height="50" rx="10"/><text x="320" y="50" text-anchor="middle" font-weight="700">courses</text>
+    <rect class="boxA" x="460" y="20" width="160" height="50" rx="10"/><text x="540" y="50" text-anchor="middle" font-weight="700">lectures</text>
+    <rect class="box"  x="680" y="20" width="170" height="50" rx="10"/><text x="765" y="50" text-anchor="middle">lecture_pages</text>
+    <rect class="boxW" x="460" y="120" width="160" height="50" rx="10"/><text x="540" y="150" text-anchor="middle" font-weight="700">chunks + tsv</text>
+    <rect class="boxW" x="680" y="120" width="210" height="50" rx="10"/><text x="785" y="150" text-anchor="middle" font-weight="700">chunk_embeddings</text>
+    <rect class="box"  x="920" y="120" width="160" height="50" rx="10"/><text x="1000" y="150" text-anchor="middle">lecture_topics</text>
+    <rect class="boxP" x="240" y="220" width="160" height="50" rx="10"/><text x="320" y="250" text-anchor="middle" font-weight="700">generations</text>
+    <rect class="boxP" x="460" y="220" width="190" height="50" rx="10"/><text x="555" y="250" text-anchor="middle" font-weight="700">generation_items</text>
+    <rect class="boxG" x="20" y="220" width="170" height="50" rx="10"/><text x="105" y="250" text-anchor="middle">bank_questions</text>
+    <rect class="box"  x="680" y="220" width="120" height="50" rx="10"/><text x="740" y="250" text-anchor="middle">jobs</text>
+    <rect class="box"  x="830" y="220" width="120" height="50" rx="10"/><text x="890" y="250" text-anchor="middle">llm_usage</text>
+    </g>
+    <path class="arrow" d="M180 45 H236"/><path class="arrow" d="M400 45 H456"/><path class="arrow" d="M620 45 H676"/>
+    <path class="arrow" d="M540 70 V116"/><path class="arrow" d="M620 145 H676"/><path class="arrow" d="M610 60 L990 116"/>
+    <path class="arrow" d="M320 70 V216"/><path class="arrow" d="M400 245 H456"/><path class="arrow" d="M100 70 V216"/>
+    <text x="20" y="310" class="lbl">Every user-owned table has owner_id → every query is filtered by it.</text>
+    <text x="20" y="330" class="lbl">Embeddings in their own table: several models can coexist; vectors store model name + dimension.</text>
+  </svg>
+</section>
+
+<!-- 16 VECTOR INDEX DETAIL -->
+<section class="slide">
+  <div class="kicker">Deep-dive (interviewers love this)</div>
+  <h2>Vectors of any size, still indexed</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Problem</h3><p>HNSW index needs a fixed dimension. 0.6B model = 1024 dims, 4B model = 2560 dims. Normal <code>vector</code> indexes stop at 2000.</p></div>
+    <div class="card"><h3>Solution</h3><p>Untyped column + a <b>partial expression index</b> per model:<br><code>(embedding::halfvec(1024)) WHERE model='…'</code></p></div>
+    <div class="card"><h3>Result</h3><p>halfvec = 16-bit floats → index works up to 4000 dims, half the memory. Switch model → old vectors stay, new ones added, auto re-embed.</p></div>
+  </div>
+  <div class="callout">HNSW = Hierarchical Navigable Small World: a graph index that finds approximate nearest neighbours in about log(n) steps instead of comparing against every vector.</div>
+</section>
+
+<!-- 17 EXPORT + COVERAGE -->
+<section class="slide">
+  <div class="kicker">Output</div>
+  <h2>PDF export &amp; coverage map</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>🖨️ Typst export</h3>
+      <div class="flow"><span class="pill">Markdown + $LaTeX$</span><span class="to">→</span><span class="pill">cmarker + mitex</span><span class="to">→</span><span class="pill">PDF</span></div>
+      <p>Student version: answer lines, grading table, name/ID.<br>Answer key: ✓ correct option, solution, rubric, sources.<br>Noto fonts → German, Greek, Chinese, Arabic…<br>Broken LaTeX → "safe mode" instead of a crash.</p>
+    </div>
+    <div class="card">
+      <h3>🗺️ Coverage (real run)</h3>
+      <svg viewBox="0 0 420 170">
+        <circle cx="80" cy="85" r="60" fill="none" stroke="var(--panel2)" stroke-width="20"/>
+        <circle cx="80" cy="85" r="60" fill="none" stroke="var(--good)" stroke-width="20" stroke-dasharray="230 377" transform="rotate(-90 80 85)"/>
+        <circle cx="80" cy="85" r="60" fill="none" stroke="var(--warn)" stroke-width="20" stroke-dasharray="105 377" stroke-dashoffset="-230" transform="rotate(-90 80 85)"/>
+        <circle cx="80" cy="85" r="60" fill="none" stroke="var(--muted)" stroke-width="20" stroke-dasharray="42 377" stroke-dashoffset="-335" transform="rotate(-90 80 85)"/>
+        <text x="80" y="92" text-anchor="middle" font-size="22" font-weight="800">75%</text>
+        <rect x="180" y="40" width="14" height="14" fill="var(--good)"/><text x="202" y="52">11 covered</text>
+        <rect x="180" y="75" width="14" height="14" fill="var(--warn)"/><text x="202" y="87">5 partial</text>
+        <rect x="180" y="110" width="14" height="14" fill="var(--muted)"/><text x="202" y="122">2 missed</text>
+      </svg>
+      <p>Topic ↔ question similarity (embeddings) + "does the question cite this topic's pages?"</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 SECURITY -->
+<section class="slide">
+  <div class="kicker">Security</div>
+  <h2>Security checklist</h2>
+  <div class="grid g3">
+    <div class="card"><div class="icon">🔑</div><h3>Argon2id</h3><p>Password hashing (memory-hard). Timing-safe login.</p></div>
+    <div class="card"><div class="icon">🍪</div><h3>httpOnly cookie JWT</h3><p>JS can't steal it. CSRF header required for changes.</p></div>
+    <div class="card"><div class="icon">🚧</div><h3>Ownership checks</h3><p>Other users' IDs → 404 (can't even probe they exist).</p></div>
+    <div class="card"><div class="icon">📎</div><h3>Upload validation</h3><p>Extension, MIME, %PDF magic bytes, opens cleanly, size cap.</p></div>
+    <div class="card"><div class="icon">🐢</div><h3>Rate limiting</h3><p>Stricter on login and generation (cost + brute force).</p></div>
+    <div class="card"><div class="icon">🧼</div><h3>No injection paths</h3><p>Secrets only in .env · Markdown without raw HTML · non-root containers.</p></div>
+  </div>
+</section>
+
+<!-- 19 TESTING -->
+<section class="slide">
+  <div class="kicker">Testing</div>
+  <h2>How I know it works</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>40 automated tests (pytest)</h3>
+      <div class="barrow"><span>Agents & LLM layer</span><div class="track"><div class="bar" style="width:100%"></div></div><b>17</b></div>
+      <div class="barrow"><span>Ingestion</span><div class="track"><div class="bar" style="width:47%"></div></div><b>8</b></div>
+      <div class="barrow"><span>Auth & ownership</span><div class="track"><div class="bar" style="width:35%"></div></div><b>6</b></div>
+      <div class="barrow"><span>Review · bank · export</span><div class="track"><div class="bar" style="width:29%"></div></div><b>5</b></div>
+      <div class="barrow"><span>Retrieval</span><div class="track"><div class="bar" style="width:24%"></div></div><b>4</b></div>
+      <p>A scripted <b>fake LLM</b> reads the real prompts → fast, deterministic, no GPU.</p>
+    </div>
+    <div class="card">
+      <h3>Plus real-world runs</h3>
+      <table class="small">
+        <tr><td>🧪 Real-model test</td><td class="muted">cross-lingual search with real Qwen embeddings</td></tr>
+        <tr><td>🔁 E2E script</td><td class="muted">upload → generate → export with real models</td></tr>
+        <tr><td>🖱️ Playwright</td><td class="muted">bot clicks through the whole UI, screenshots</td></tr>
+        <tr><td>🔍 Lint / types</td><td class="muted">ESLint + TypeScript strict + production build</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 20 BUGS -->
+<section class="slide">
+  <div class="kicker">Great interview stories</div>
+  <h2>Real bugs found &amp; fixed</h2>
+  <div class="grid g2">
+    <div class="card"><h3>🐛 Planner failed every time</h3><p>My JSON-schema cleaner deleted "title" keys (metadata)… but also the <i>field</i> called <code>title</code>. Model was never told the field existed. Fix + regression test.</p></div>
+    <div class="card"><h3>🐛 All questions multiple choice</h3><p>Fallback plan cloned slot 1. Found in the real run, not by unit tests → added a test for varied topics/types.</p></div>
+    <div class="card"><h3>🐛 Random HTTP 500</h3><p>Next.js proxy reused a keep-alive socket uvicorn had just closed (ECONNRESET). Fix: server keep-alive (75 s) &gt; proxy's.</p></div>
+    <div class="card"><h3>🔥 PC overheating</h3><p>CPU at 75 °C idle. Added a thermal guard (pause containers at 80 °C, resume at 70 °C), CPU limits, disabled boost → 48 °C under load.</p></div>
+    <div class="card"><h3>🐛 "theta_t" instead of θ</h3><p>Local model forgot LaTeX backslashes. Added a normaliser that fixes only inside $…$.</p></div>
+    <div class="card"><h3>🐛 Jobs stuck after a crash</h3><p>Added a 30 s heartbeat + periodic orphan recovery.</p></div>
+  </div>
+</section>
+
+<!-- 21 TRADEOFFS -->
+<section class="slide">
+  <div class="kicker">Judgement</div>
+  <h2>Trade-offs &amp; next steps</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>⚖️ Decisions</h3>
+      <table class="small">
+        <tr><td>Postgres queue vs Redis/Celery</td><td class="muted">simpler ops; fine at this scale</td></tr>
+        <tr><td>Polling vs WebSockets</td><td class="muted">1 s polling is "live enough", robust behind proxies (SSE also exists)</td></tr>
+        <tr><td>Local + cloud models</td><td class="muted">privacy & cost vs quality, per task</td></tr>
+        <tr><td>Flag, don't drop</td><td class="muted">professor stays in control</td></tr>
+        <tr><td>CPU torch in Docker</td><td class="muted">GPU reserved for the LLMs</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>🚀 Next</h3>
+      <p>• Evaluation set: measure retrieval recall &amp; question quality with numbers<br>
+      • Streaming tokens into the editor<br>
+      • LMS export (Moodle XML / QTI)<br>
+      • Multi-tenant scaling: separate GPU workers, Redis rate limits<br>
+      • Collaborative editing for co-teachers</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Q&A 1 -->
+<section class="slide">
+  <div class="kicker">Practice · click to reveal</div>
+  <h2>Interview questions (1/3): concepts</h2>
+  <div class="qa">
+    <details><summary>What is RAG and why use it here?</summary><p>Retrieval-Augmented Generation: search relevant passages first, put them in the prompt, and the model answers from them. It cuts hallucinations and lets me cite the lecture and page. Fine-tuning a model per professor would be expensive and couldn't cite sources.</p></details>
+    <details><summary>What is an embedding?</summary><p>A list of numbers (here 1024) that represents the meaning of a text. Similar meaning → vectors close together (cosine similarity). A multilingual model puts "Lernrate" and "learning rate" close.</p></details>
+    <details><summary>Why hybrid search and not only vectors?</summary><p>Vectors miss exact rare terms (names, formulas, abbreviations), and keywords miss paraphrases. RRF combines both lists by rank. Then a reranker sorts the top 30 precisely.</p></details>
+    <details><summary>Bi-encoder vs cross-encoder (reranker)?</summary><p>Embedding model = bi-encoder: query and passage are encoded separately, which is fast and indexable. Reranker = cross-encoder: it reads both together, which is more accurate but slow, so I only use it on the top 30 candidates.</p></details>
+    <details><summary>How do you reduce hallucinations?</summary><p>(1) Only retrieved sources in the prompt. (2) Items must list source IDs. (3) An independent solver answers blind and is compared to the key. (4) A validator checks grounding against the cited passages. (5) Failures retry with feedback, then get flagged.</p></details>
+    <details><summary>What is LangGraph and why not a simple chain?</summary><p>A library to build agent workflows as a state graph. I need loops (validator → generator retry, calibrator → rewrite) and conditional routing; a linear chain can't do that cleanly.</p></details>
+  </div>
+</section>
+
+<!-- 23 Q&A 2 -->
+<section class="slide">
+  <div class="kicker">Practice · click to reveal</div>
+  <h2>Interview questions (2/3): engineering</h2>
+  <div class="qa">
+    <details><summary>How do you make the LLM return valid JSON?</summary><p>JSON mode + JSON schema (Ollama "format", Gemini responseJsonSchema). Then Pydantic validates. If invalid, I send the exact validation error back and ask for a corrected object (up to 2×), then fall back to another model.</p></details>
+    <details><summary>What happens if Gemini is rate-limited or down?</summary><p>429/5xx: exponential backoff with jitter, honouring the server's retry delay. Any other failure, or no API key: the router automatically uses the agent's fallback model (local Qwen). Every call is logged.</p></details>
+    <details><summary>How do background jobs work?</summary><p>Jobs are rows in Postgres. Workers claim one with FOR UPDATE SKIP LOCKED (safe with many workers). Progress is written to the row and the UI polls it. A heartbeat lets crashed jobs be re-queued, and an advisory lock keeps GPU-heavy jobs from overlapping.</p></details>
+    <details><summary>How do you avoid re-processing the same PDF?</summary><p>SHA-256 of the file: same course → return the existing lecture; other course → copy the parsed pages. Embeddings are cached by text hash + model, and vision results by image hash.</p></details>
+    <details><summary>How is user data isolated?</summary><p>Every table has owner_id; every endpoint loads the resource and checks the owner, returning 404 rather than 403 so IDs can't be probed. Retrieval SQL also filters by owner and by the selected lectures.</p></details>
+    <details><summary>What if you change the embedding model?</summary><p>Vectors are stored with model name + dimension in a separate table. At startup the worker sees chunks without vectors for the new model and queues re-embedding. Old vectors stay valid until then, and each model has its own partial HNSW index.</p></details>
+  </div>
+</section>
+
+<!-- 24 Q&A 3 -->
+<section class="slide">
+  <div class="kicker">Practice · click to reveal</div>
+  <h2>Interview questions (3/3): you &amp; the project</h2>
+  <div class="qa">
+    <details><summary>What was the hardest part?</summary><p>Making it reliable with real models, not just in theory. The unit tests passed with a fake LLM, but the first real run showed the planner failing (schema bug) and weak fallbacks. Lesson: end-to-end tests with the real models matter.</p></details>
+    <details><summary>How would you scale it to 1000 professors?</summary><p>Stateless API behind a load balancer; separate GPU worker pool (or hosted inference); Redis for rate limits; S3 for files; Postgres read replicas or a dedicated vector DB if the index gets very large; usage quotas per user.</p></details>
+    <details><summary>How would you measure quality?</summary><p>A labelled evaluation set: for retrieval, recall@k / MRR on question→page pairs; for generation, validator pass rate, solver agreement, professor edit rate, and human rating of a sample. Track it per model in llm_usage.</p></details>
+    <details><summary>Why local models at all?</summary><p>Privacy (unpublished exam material stays on the machine), no per-token cost, and it works offline. The cloud models are used where quality matters most. Each agent can be switched in one config line.</p></details>
+    <details><summary>Did you use AI tools to build it?</summary><p>Answer honestly. For example: "Yes, I used an AI coding assistant to speed up implementation. I designed the requirements, ran the tests on my machine, debugged the real-model runs, and I can explain every part." Interviewers value honesty and understanding over pretending.</p></details>
+    <details><summary>What would you do differently?</summary><p>Build the evaluation set first so every change is measured; design for streaming output from the start; and test on the target hardware earlier (heat, VRAM).</p></details>
+  </div>
+</section>
+
+<!-- 25 GLOSSARY -->
+<section class="slide">
+  <div class="kicker">Cheat sheet</div>
+  <h2>Glossary</h2>
+  <div class="grid g3 small">
+    <div class="card"><h3>RAG</h3><p>Search first, then generate from what was found.</p></div>
+    <div class="card"><h3>Embedding</h3><p>Text → vector of numbers that captures meaning.</p></div>
+    <div class="card"><h3>pgvector / HNSW</h3><p>Vector search inside Postgres / fast nearest-neighbour graph index.</p></div>
+    <div class="card"><h3>FTS / tsvector</h3><p>Postgres full-text search with language stemming.</p></div>
+    <div class="card"><h3>RRF</h3><p>Merge ranked lists: score = Σ 1/(60+rank).</p></div>
+    <div class="card"><h3>Reranker</h3><p>Model that scores (query, passage) pairs precisely.</p></div>
+    <div class="card"><h3>Agent</h3><p>An LLM with one job + input/output schema, inside a workflow.</p></div>
+    <div class="card"><h3>Bloom's taxonomy</h3><p>remember → understand → apply → analyze → evaluate → create.</p></div>
+    <div class="card"><h3>Ollama</h3><p>Runs open models (Qwen) locally on the GPU.</p></div>
+    <div class="card"><h3>Docling</h3><p>IBM's PDF parser: layout, reading order, tables.</p></div>
+    <div class="card"><h3>Typst</h3><p>Modern LaTeX alternative; compiles PDFs in milliseconds.</p></div>
+    <div class="card"><h3>Grounded</h3><p>Every fact is supported by a cited source.</p></div>
+  </div>
+</section>
+
+<!-- 26 PITCH -->
+<section class="slide">
+  <div class="kicker">Memorise this</div>
+  <h2>The 30-second pitch</h2>
+  <div class="card" style="font-size:20px;line-height:1.6">
+    "I built <b>LectureForge</b>, a full-stack app where professors upload lecture PDFs and get exams, quizzes and study material that are <b>grounded in their own slides</b>.
+    It parses PDFs with Docling and a vision model, indexes them in <b>Postgres with pgvector</b>, and uses <b>hybrid multilingual retrieval</b>.
+    A <b>LangGraph</b> pipeline of agents plans, writes, independently solves and validates every question, with retries.
+    It mixes <b>local Qwen models and Gemini</b> with automatic fallback, exports typeset PDFs, and runs with one <b>Docker Compose</b> command.
+    Stack: <b>Next.js, FastAPI, Postgres</b>; 40 tests plus end-to-end runs with real models."
+  </div>
+  <div class="flow"><span class="tag">Next.js</span><span class="tag">TypeScript</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">pgvector</span><span class="tag">LangGraph</span><span class="tag">RAG</span><span class="tag">Ollama</span><span class="tag">Gemini</span><span class="tag">Docker</span><span class="tag">pytest</span><span class="tag">Playwright</span></div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">←</button>
+  <span class="counter" id="counter"></span>
+  <button id="next" aria-label="Next slide">→</button>
+</div>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  try{ const h=parseInt(location.hash.slice(1)); if(h>0&&h<=slides.length) i=h-1; }catch(e){}
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+    try{ history.replaceState(null,'','#'+(i+1)); }catch(e){}
+  }
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SUMMARY') return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
+    if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
+    if(e.key==='Home') show(0); if(e.key==='End') show(slides.length-1);
+  });
+  let x0=null;
+  document.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',e=>{ if(x0===null) return; const d=e.changedTouches[0].clientX-x0; if(Math.abs(d)>50) show(i+(d<0?1:-1)); x0=null; });
+  document.getElementById('themebtn').onclick=()=>{
+    const r=document.documentElement; const cur=r.getAttribute('data-theme');
+    const dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark');
+  };
+  show(i);
+})();
+</script>
+</body>
+</html>
