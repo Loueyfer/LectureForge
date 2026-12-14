@@ -256,3 +256,12 @@ def test_source_ids_are_humanized():
     out = humanize_sources("According to [S1], the update is defined (S2). See S1, S2. Size S9 stays.", src)
     assert "[S1]" not in out and "(S2)" not in out
     assert "(Optimization, pp. 4–5)" in out and "(Optimization, p. 7)" in out and "S9" in out
+
+
+def test_fix_math_adds_missing_backslashes_only_in_math():
+    from app.services.persist import fix_math
+
+    out = fix_math("Given theta and $theta_t - eta nabla L$ and $$\\frac{1}{n} sum_i x_i$$, beta stays.")
+    assert out.startswith("Given theta and ")  # prose untouched
+    assert "$\\theta_t - \\eta \\nabla L$" in out and "\\sum_i" in out and "\\\\frac" not in out
+    assert out.endswith(", beta stays.")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowDown,
@@ -74,7 +74,10 @@ export function ItemCard({
   const [showKey, setShowKey] = useState(false);
   const [regenOpen, setRegenOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const [jobId, setJobId] = useState<string | null>(null);
+  // the running regeneration lives in the query cache so it survives tab switches (cards unmount)
+  const regenKey = ["regen-job", item.id] as const;
+  const jobId = useQuery({ queryKey: regenKey, queryFn: () => null as string | null, enabled: false, initialData: null }).data;
+  const setJobId = (id: string | null) => qc.setQueryData(regenKey, id);
   const job = useJob(jobId);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const pending = useRef<Partial<Item>>({});
@@ -86,10 +89,9 @@ export function ItemCard({
     if (s === "succeeded" || s === "failed" || s === "cancelled") {
       if (s === "failed") toast.error(job.data?.error ?? t("common.error"));
       qc.invalidateQueries({ queryKey: qk.generation(generationId) });
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- job finished, stop tracking it
-      setJobId(null);
+      qc.setQueryData(["regen-job", item.id], null); // job finished, stop tracking it
     }
-  }, [job.data?.status, job.data?.error, generationId, qc, t]);
+  }, [job.data?.status, job.data?.error, generationId, qc, t, item.id]);
 
   function save(patch: Partial<Item>) {
     pending.current = { ...pending.current, ...patch };

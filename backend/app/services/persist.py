@@ -37,13 +37,30 @@ def humanize_sources(text: str, sources: dict) -> str:
     return _SID.sub(repl, text)
 
 
+_GREEK = ("alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|iota|kappa|lambda|mu|nu|xi|pi|rho|"
+          "sigma|tau|upsilon|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega|"
+          "nabla|partial|infty|sum|prod|int|sqrt|frac|cdot|times|leq|geq|neq|approx|sim|ell|hat|tilde|bar|vec|"
+          "mathbb|mathcal|mathrm|log|exp|sin|cos|tan|min|max|arg")
+_BARE_CMD = re.compile(rf"(?<![\\A-Za-z])({_GREEK})(?![A-Za-z])")
+_MATH = re.compile(r"(\$\$.+?\$\$|\$[^$\n]+?\$)", re.S)
+
+
+def fix_math(text: str) -> str:
+    """Local models sometimes write `$theta_t$` instead of `$\\theta_t$`: add the missing backslashes inside
+    math segments only (prose is untouched)."""
+    if not text or "$" not in text:
+        return text
+    return _MATH.sub(lambda m: _BARE_CMD.sub(r"\\\1", m.group(0)), text)
+
+
 def _humanize_item(it: dict[str, Any], sources: dict) -> dict[str, Any]:
     it = dict(it)
     for k in ("question", "answer", "solution"):
         if isinstance(it.get(k), str):
-            it[k] = humanize_sources(it[k], sources)
+            it[k] = fix_math(humanize_sources(it[k], sources))
     if it.get("options"):
-        it["options"] = [{**o, "text": humanize_sources(o.get("text", ""), sources)} for o in it["options"]]
+        it["options"] = [{**o, "text": fix_math(humanize_sources(o.get("text", ""), sources))}
+                         for o in it["options"]]
     return it
 
 

@@ -57,9 +57,11 @@ async def compute_coverage(db: AsyncSession, embedder: Embedder, lecture_ids: li
             matches.sort(key=lambda m: m[0], reverse=True)
             best = matches[0] if matches else (0.0, 0.0, False, None)
             _, sim, overlap, _ = best
-            if sim >= cfg.coverage_covered_threshold or (overlap and sim >= cfg.coverage_partial_threshold):
+            # page overlap is weak evidence on its own (a chunk can span several topics), so it only lowers the
+            # similarity needed by a small margin
+            if sim >= cfg.coverage_covered_threshold or (overlap and sim >= cfg.coverage_covered_threshold - 0.05):
                 status = "covered"
-            elif sim >= cfg.coverage_partial_threshold or overlap:
+            elif sim >= cfg.coverage_partial_threshold or (overlap and sim >= cfg.coverage_partial_threshold - 0.05):
                 status = "partial"
             else:
                 status = "missed"
