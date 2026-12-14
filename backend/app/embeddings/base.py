@@ -62,13 +62,18 @@ class OllamaEmbedder(Embedder):
         out: list[list[float]] = []
         for i in range(0, len(texts), self.cfg.batch_size):
             batch = texts[i : i + self.cfg.batch_size]
-            try:
-                r = await self._client.post(
-                    "/api/embed",
-                    json={"model": self.cfg.model, "input": batch, "truncate": True, "keep_alive": self.keep_alive},
-                )
-            except httpx.HTTPError as e:
-                raise RuntimeError(f"Ollama embeddings unreachable: {e}") from e
+            r = None
+            for attempt in range(6):  # Ollama may still be starting (e.g. after a reboot)
+                try:
+                    r = await self._client.post(
+                        "/api/embed",
+                        json={"model": self.cfg.model, "input": batch, "truncate": True, "keep_alive": self.keep_alive},
+                    )
+                    break
+                except httpx.TransportError as e:
+                    if attempt == 5:
+                        raise RuntimeError(f"Ollama embeddings unreachable: {e}") from e
+                    await asyncio.sleep(min(30, 2 ** (attempt + 1)))
             if r.status_code >= 400:
                 raise RuntimeError(f"Ollama embed error {r.status_code}: {r.text[:300]}")
             out.extend(l2_normalize(v) for v in r.json()["embeddings"])

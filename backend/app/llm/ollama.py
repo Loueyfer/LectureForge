@@ -51,10 +51,16 @@ class OllamaClient(LLMClient):
 
         async with self._sem:
             t0 = time.perf_counter()
-            try:
-                r = await self._client.post("/api/chat", json=body)
-            except httpx.HTTPError as e:
-                raise ProviderUnavailable(f"Ollama unreachable at {self.cfg.base_url}: {e}") from e
+            for attempt in range(5):  # retry connection errors: Ollama may still be starting
+                try:
+                    r = await self._client.post("/api/chat", json=body)
+                    break
+                except httpx.ConnectError as e:
+                    if attempt == 4:
+                        raise ProviderUnavailable(f"Ollama unreachable at {self.cfg.base_url}: {e}") from e
+                    await asyncio.sleep(min(20, 2 ** (attempt + 1)))
+                except httpx.HTTPError as e:
+                    raise ProviderUnavailable(f"Ollama unreachable at {self.cfg.base_url}: {e}") from e
             if r.status_code == 400 and "think" in r.text.lower() and "think" in body:
                 self._no_think_support.add(spec.model)
                 body.pop("think", None)

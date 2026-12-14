@@ -51,6 +51,7 @@ services:
       OLLAMA_KV_CACHE_TYPE: q8_0
     volumes:
       - ollama:/root/.ollama
+    cpus: "${OLLAMA_CPUS:-0}"          # 0 = no limit; lower it on PCs with weak CPU cooling
     ports:
       - "${OLLAMA_PORT:-11434}:11434"
     deploy:
@@ -90,6 +91,7 @@ services:
     environment:
       <<: *backend-env
       EMBEDDED_WORKER: "false"
+    cpus: "${BACKEND_CPUS:-0}"
     volumes:
       - data:/data
       - models:/models
@@ -111,6 +113,9 @@ services:
     environment:
       <<: *backend-env
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      OMP_NUM_THREADS: ${WORKER_THREADS:-4}     # Docling / reranker CPU threads
+      MKL_NUM_THREADS: ${WORKER_THREADS:-4}
+    cpus: "${WORKER_CPUS:-0}"
     volumes:
       - data:/data
       - models:/models

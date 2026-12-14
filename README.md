@@ -117,6 +117,24 @@ changing the model, click **Settings → Re-embed all**, or call `POST /api/lect
 * Docling and the reranker run on the CPU inside the backend image. For a CUDA build, change the PyTorch
   index URL in `backend/pyproject.toml` to `https://download.pytorch.org/whl/cu128`.
 
+### PCs with weak CPU cooling
+
+* **Cap the CPU use** of the containers in `.env`, for example:
+  ```
+  OLLAMA_CPUS=3
+  WORKER_CPUS=2
+  BACKEND_CPUS=1
+  WORKER_THREADS=2
+  WORKER_CONCURRENCY=1
+  ```
+* **Run the thermal guard** (Windows; needs [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+  running with *Options → Remote Web Server* enabled on port 8085):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts\thermal-guard.ps1 -HighC 80 -LowC 70
+  ```
+  At 80 °C it freezes all LectureForge containers (`docker pause`), and at 70 °C it resumes them. Running
+  jobs continue where they stopped.
+
 ## 4. Using it
 
 1. **Courses**: create a course (title, code, term and its default output language).
